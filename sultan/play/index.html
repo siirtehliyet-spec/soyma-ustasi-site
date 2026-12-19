@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Sultan Match</title>
+<title>Sultan Match</title><link rel="preload" as="image" href="img/sultan.png"><link rel="preload" as="image" href="img/sultan_win.png"><link rel="preload" as="image" href="img/logo.png">
 <style>
 @font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.woff);font-weight:600}
 @font-face{font-family:Barlow;src:url(fonts/Barlow-Bold.woff);font-weight:700}
@@ -193,6 +193,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 .ovb.cn{animation:cnIn .25s ease-out}.ovb.cn.fire{animation:cnFire .5s ease-out forwards}@keyframes cnIn{from{transform:translate(-50%,-120%) scale(.5);opacity:0}}@keyframes cnFire{30%{transform:translate(-50%,-70%) scale(1.1)}100%{transform:translate(-50%,-60%) scale(.8);opacity:0}}
 #boosters{gap:8px!important}
 #credits{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);text-align:center;font:600 10px system-ui;color:rgba(255,255,255,.55);pointer-events:none;z-index:3}body:has(#game.on) #credits{display:none}
+#sultan{transition:opacity .5s}#sultan:not(.ok){opacity:0}
 </style>
 </head>
 <body>
@@ -216,7 +217,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=24"></script>
+<script src="js/game.js?v=25"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>

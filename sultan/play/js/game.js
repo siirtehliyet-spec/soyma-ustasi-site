@@ -90,14 +90,14 @@ function poseDraw(g,k,S,a,dy,sc){const im=SIMG[k];if(!im||a<=0)return;const ar=i
 function findMove(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p||p.sp)continue;for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!inB(r2,c2)||!grid[r2][c2]||grid[r2][c2].sp||locked(r,c)||locked(r2,c2))continue;swapRaw(r,c,r2,c2);const ok=findGroups().length>0;swapRaw(r,c,r2,c2);if(ok)return [r,c,r2,c2]}}return null}
 
 function loadArt(){const keys=['t_carpet','p5','p6','p7','ice1','ice2','chain','vase','vase2','marble','p0','p1','p2','p3','p4','rh','bomb','light','box1','box2','sultan','sultan_sad','sultan_win'];let n=0;
- keys.forEach(k=>{const im=new Image();im.onload=()=>{SIMG[k]=im;
+ keys.forEach(k=>{const im=new Image();im.onload=()=>{SIMG[k]=im;if(k==='sultan')$('sultan').classList.add('ok');
   if(k==='t_carpet'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,20,20,216,216);SPRITE.carpet=c}
   if(/^(p\d|rh|bomb|light|box\d|ice\d|chain|vase2?|marble)$/.test(k)){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const pad=/^(box|ice|marble|vase|chain)/.test(k)?0:(k==='light'?6:14);g.drawImage(im,pad,pad,256-2*pad,256-2*pad);SPRITE[k]=c;
    if(k==='rh'){const v=document.createElement('canvas');v.width=v.height=256;const q=v.getContext('2d');q.translate(128,128);q.rotate(-Math.PI/2);q.drawImage(c,-128,-128);SPRITE.rv=v}}
   if(++n===keys.length)artReady()};im.onerror=()=>{if(++n===keys.length)artReady()};im.src='img/'+k+'.png?v=2'})}
-function artReady(){const a=$('avatar').getContext('2d');a.clearRect(0,0,148,148);a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);drawSultan(a,148);if(typeof goals!=='undefined'&&goals&&goals.length)try{goals.forEach((g,i)=>{const c=$('gI'+i).getContext('2d');c.clearRect(0,0,72,72);{const sp=goalSpr(g);if(sp)c.drawImage(sp,4,4,64,64)}})}catch(e){}}
+function artReady(){$('sultan').classList.add('ok');const a=$('avatar').getContext('2d');a.clearRect(0,0,148,148);a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);drawSultan(a,148);if(typeof goals!=='undefined'&&goals&&goals.length)try{goals.forEach((g,i)=>{const c=$('gI'+i).getContext('2d');c.clearRect(0,0,72,72);{const sp=goalSpr(g);if(sp)c.drawImage(sp,4,4,64,64)}})}catch(e){}}
 // sultan portrait (procedural fallback)
-function drawSultan(g,S,blink){const si=SIMG.sultan;if(si&&si.complete&&si.naturalWidth){const h=S,w=h*si.naturalWidth/si.naturalHeight;g.drawImage(si,(S-w)/2,S-h,w,h);return}g.save();g.scale(S/520,S/520);
+function drawSultan(g,S,blink){const si=SIMG.sultan;if(si&&si.complete&&si.naturalWidth){const h=S,w=h*si.naturalWidth/si.naturalHeight;g.drawImage(si,(S-w)/2,S-h,w,h);return}return;g.save();g.scale(S/520,S/520);
  g.fillStyle='#2a5fb5';g.beginPath();g.ellipse(260,560,230,170,0,0,7);g.fill();g.fillStyle='#f5c04a';g.fillRect(240,400,40,160);
  g.fillStyle='#f2b98a';g.beginPath();g.ellipse(260,290,120,130,0,0,7);g.fill();
  g.fillStyle='#e8a070';g.beginPath();g.ellipse(145,300,22,32,0,0,7);g.fill();g.beginPath();g.ellipse(375,300,22,32,0,0,7);g.fill();
@@ -363,7 +363,7 @@ function goHome(){show('home');$('hStars').textContent=SV.stars;$('hCoins').text
 $('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=TASKS.find(x=>x.id===b.dataset.t);if(SV.stars<t.c)return;SV.stars-=t.c;SV.tasks[t.id]=1;save();SND.win();toast('Tamamlandı!');goHome()});
 $('play').onclick=()=>{SND.click();startLevel(SV.lvl)};
 
-buildSprites();loadArt();{const a=$('avatar').getContext('2d');a.fillStyle='#2a6fb4';a.fillRect(0,0,148,148);a.save();a.translate(-10,0);drawSultan(a,170);a.restore()}
+buildSprites();loadArt();
 goHome();frame();
 $('sultan').addEventListener('pointerdown',()=>{window.SCEL=performance.now()/1000+1.4;snd(784,.12,'triangle',.06);setTimeout(()=>snd(1046,.15,'triangle',.06),110)});
 (function homeAnim(){if($('home').classList.contains('on')){const g=$('sultan').getContext('2d');const t=performance.now()/1000;g.clearRect(0,0,520,520);g.save();g.translate(0,Math.sin(t*2)*6);g.translate(260,260);g.rotate(Math.sin(t*1.3)*.03);g.translate(-260,-260);const HB=window.HB||(window.HB={pose:'sultan',t0:-9});const want=(window.SCEL||0)>t?'sultan_win':'sultan';if(want!==HB.pose&&t-HB.t0>.45){HB.prevPose=HB.pose;HB.pose=want;HB.t0=t}if(SIMG.sultan&&SIMG.sultan_win){const u=Math.min(1,(t-HB.t0)/.5);let sx=1,sy=1,dy=0;if(u<.22){const q=u/.22;sy=1-.2*q;sx=1+.1*q}else if(u<1){const q=(u-.22)/.78,sp=Math.exp(-4*q)*Math.cos(q*14);sy=1+.16*sp;sx=1-.08*sp;dy=-Math.max(0,Math.sin(q*Math.PI))*26*(1-q)}
