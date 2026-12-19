@@ -1,0 +1,16 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sultan Match – Ses Seçimi</title>
+<style>body{margin:0;font:16px -apple-system,system-ui,sans-serif;background:linear-gradient(#4a0f78,#2a0a40);color:#fff;padding:14px 12px 120px}h1{font-size:22px;color:#ffd96a;margin:6px 0}p{opacity:.85;margin:4px 0 14px}
+.row{background:rgba(255,255,255,.09);border:2px solid #f5c04a55;border-radius:16px;padding:10px;margin:10px 0}.row h3{margin:0 0 8px;font-size:17px}.row h3 small{opacity:.7;font-weight:400}
+.v{display:flex;flex-wrap:wrap;gap:8px}.v button{flex:1 0 20%;min-width:64px;padding:12px 0;border-radius:12px;border:2px solid #f5c04a;background:#3a1060;color:#fff;font:700 17px system-ui}
+.v button.sel{background:linear-gradient(#5fd35a,#2c9a2a);border-color:#fff}.v button.play{animation:pl .4s}@keyframes pl{50%{transform:scale(1.08)}}
+#out{position:fixed;left:0;right:0;bottom:0;background:#1c0630;border-top:3px solid #f5c04a;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}#out button{width:100%;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:linear-gradient(#ffb347,#ff7a00);color:#fff}#txt{font:13px monospace;margin-bottom:6px;word-break:break-all;opacity:.85}</style></head><body>
+<h1>🔊 Sultan Match – Ses Seçimi</h1><p>Her sesin varyasyonlarına dokunup dinle; dokunduğun varyasyon seçilir (yeşil). En alttaki butonla seçimini kopyalayıp bana yapıştır.</p>
+<div id="list"></div><div id="out"><div id="txt"></div><button onclick="cp()">Seçimimi kopyala</button></div>
+<script>
+const S=[['pop','Taş patlatma',8],['swap','Taş kaydırma',4],['boom','Bomba',4],['rocket','Roket',4],['zap','Nazar küresi (şimşek)',4],['special','Özel taş oluşunca',4],['combo','Kombo',4],['ice','Buz kırılma',4],['chain','Zincir kopma',4],['vase','Çömlek kırılma',4],['crate','Sandık kırılma',4],['click','Buton',4],['win','Bölüm kazanma',4],['lose','Bölüm kaybetme',4]];
+const sel={};S.forEach(s=>sel[s[0]]=1);let cur=null;
+document.getElementById('list').innerHTML=S.map(([k,n,c])=>`<div class="row"><h3>${n} <small>(${k})</small></h3><div class="v">${Array.from({length:c},(_,i)=>`<button data-k="${k}" data-i="${i+1}" class="${i===0?'sel':''}">${i+1}</button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('.v button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=b.dataset.i;if(cur){cur.pause()}cur=new Audio(k+'_'+i+'.m4a');cur.play();sel[k]=+i;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));b.classList.remove('play');void b.offsetWidth;b.classList.add('play');upd()});
+function txt(){return 'Sesler: '+S.map(([k])=>k+'='+sel[k]).join(' ')}function upd(){document.getElementById('txt').textContent=txt()}upd();
+function cp(){const t=txt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Kopyalandı! Claude sohbetine yapıştır.')).catch(()=>prompt('Kopyala:',t))}
+</script></body></html>
