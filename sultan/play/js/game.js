@@ -170,7 +170,7 @@ function startLevel(n){setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS
  if(lvl.mask)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lvl.mask[r][c]==='x')box[r][c]=HOLE;
  for(const [r,c,hp] of lvl.boxes)box[r][c]=hp;for(const [r,c] of lvl.vases){box[r][c]=2;vas[r][c]=1}for(const [r,c,hp] of lvl.ices)ice[r][c]=hp;for(const [r,c] of lvl.chains)chn[r][c]=1;
  do{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(box[r][c]){grid[r][c]=null;continue}let k;do{k=randK()}while((c>=2&&grid[r][c-1]&&grid[r][c-2]&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>=2&&grid[r-1][c]&&grid[r-2][c]&&grid[r-1][c].k===k&&grid[r-2][c].k===k));const p=P(k);p.x=c;p.y=r-ROWS-1-rnd();grid[r][c]=p}}while(!hasMove());
- $('lvlTag').textContent='Bölüm '+n+(lvl.hard===2?' · Süper Zor':lvl.hard?' · Zor':'');show('game');layout();lvlBanner(n);setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;$('bShuffle').textContent=SV.shuffle}
+ $('lvlTag').textContent='Bölüm '+n+(lvl.hard===2?' · Süper Zor':lvl.hard?' · Zor':'');show('game');layout();lvlBanner(n);setTimeout(()=>tutStart(n),1500);hudGoals();setMoves();$('bHammer').textContent=SV.hammer;boostUI();$('bShuffle').textContent=SV.shuffle}
 function setMoves(){$('moves').textContent=moves;if(moves===3&&!over)mood('sultan_sad',1800);$('movesBox').classList.toggle('low',moves<=5)}
 function goalSpr(g){return g.t?(SPRITE[{box:'box1',vase:'vase',ice:'ice1',chain:'chain'}[g.t]]||SPRITE.box1):SPRITE['p'+g.k]}
 function hudGoals(){const el=$('goals');el.innerHTML='<span class="lb">Hedef</span>'+goals.map((g,i)=>`<div class="goal ${g.left<=0?'ok':''}"><canvas id="gI${i}" width="72" height="72"></canvas><span>${g.left<=0?'✔':g.left}</span></div>`).join('');
@@ -275,7 +275,8 @@ async function tapSpecial(r,c){if(busy||over)return;const p=grid[r][c];if(!p||!p
 // ---------- input
 let down=null,tool=null;
 cv.addEventListener('pointerdown',e=>{lastAct=performance.now();hintMv=null;const b=cv.getBoundingClientRect();const c=Math.floor((e.clientX-b.left-18)/CS),r=Math.floor((e.clientY-b.top-18)/CS);if(!inB(r,c))return;
- if(tool==='hammer'){if(busy||over)return;if(!grid[r][c]&&!box[r][c])return;tool=null;setTool();SV.hammer--;save();$('bHammer').textContent=SV.hammer;busy=true;(async()=>{await clearCells([[r,c]]);await gravity();await resolve();busy=false})();return}
+ if(tool==='dagger'||tool==='cannon'){if(busy||over)return;const t=tool;tool=null;setTool();useLine(t,r,c);return}
+ if(tool==='hammer'){if(busy||over)return;if(!grid[r][c]&&!box[r][c])return;tool=null;setTool();SV.hammer--;save();$('bHammer').textContent=SV.hammer;busy=true;(async()=>{await hammerAnim(r,c);await clearCells([[r,c]]);await gravity();await resolve();busy=false})();return}
  down={r,c,x:e.clientX,y:e.clientY,moved:0}});
 cv.addEventListener('pointermove',e=>{if(!down||down.moved)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.max(Math.abs(dx),Math.abs(dy))<CS*.35)return;down.moved=1;
  const [dr,dc]=Math.abs(dx)>Math.abs(dy)?[0,Math.sign(dx)]:[Math.sign(dy),0];trySwap(down.r,down.c,down.r+dr,down.c+dc)});
@@ -283,7 +284,7 @@ addEventListener('pointerup',()=>{if(down&&!down.moved){const p=grid[down.r]&&gr
 function setTool(){document.querySelectorAll('#boosters button').forEach(b=>b.classList.toggle('on',b.dataset.b===tool))}
 document.querySelectorAll('#boosters button').forEach(b=>b.onclick=()=>{const t=b.dataset.b;
  if(t==='home'){if(!over)modal(`<h2>Çıkılsın mı?</h2><p>Bu bölümdeki ilerlemen kaybolur.</p><button class="gray" onclick="closeModal()">Devam</button><button class="alt" onclick="closeModal();goHome()">Çık</button>`);return}
- if(t==='hammer'){if(SV.hammer<=0){toast('Çekiç kalmadı');return}tool=tool==='hammer'?null:'hammer';setTool();return}
+ if(t==='hammer'||t==='dagger'||t==='cannon'){if((SV[t]||0)<=0){if(!buyBoost(t))return}tool=tool===t?null:t;setTool();bubbleTool(t);return}
  if(t==='shuffle'){if(busy||over)return;if(SV.shuffle<=0){toast('Karıştırma kalmadı');return}SV.shuffle--;save();$('bShuffle').textContent=SV.shuffle;shuffleBoard()}});
 
 // ---------- fx + render
@@ -430,3 +431,15 @@ async function sultanBonus(){if(moves<=0)return win();window.LASTM=moves;window.
  await resolve();window.BONUS=0;busy=false;await sleep(300);win()}
 // ---- hedef tamamlandı efekti
 (function(){const gt=goalTick;goalTick=function(kind,c,r){const before=goals.map(g=>g.left);gt.apply(this,arguments);goals.forEach((g,i)=>{if(before[i]>0&&g.left<=0){setTimeout(()=>{const el=$('gI'+i);if(!el)return;const b=el.getBoundingClientRect();const d=document.createElement('div');d.className='goalDone';d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';d.innerHTML='<img src="img/i_check.png">';document.body.appendChild(d);setTimeout(()=>d.remove(),1200);SND.combo()},650)}})}})();
+// ---- güçlendiriciler: çekiç (animasyonlu), hançer (satır), top (sütun)
+if(SV.dagger==null)SV.dagger=2;if(SV.cannon==null)SV.cannon=2;
+const BPRICE={hammer:80,dagger:120,cannon:120,shuffle:60};const BNAME={hammer:'Çekiç',dagger:'Hançer',cannon:'Top',shuffle:'Karıştır'};
+function boostUI(){[['hammer','bHammer'],['dagger','bDagger'],['cannon','bCannon'],['shuffle','bShuffle']].forEach(([k,id])=>{const e=$(id);if(e)e.textContent=(SV[k]||0)>0?SV[k]:'+'})}
+function buyBoost(t){if(SV.coins<BPRICE[t]){toast('Altın yetmiyor ('+BPRICE[t]+' 🪙)');return false}SV.coins-=BPRICE[t];SV[t]=(SV[t]||0)+1;save();boostUI();toast(BNAME[t]+' alındı -'+BPRICE[t]+' 🪙');SND.special();return true}
+function bubbleTool(t){if(typeof bubble!=='function')return;if(tool===t)bubble(t==='hammer'?'<b>Çekiç</b>: kırmak istediğin taşa dokun! 🔨':t==='dagger'?'<b>Hançer</b>: bir taşa dokun, o <b>satırın tamamını</b> keser! 🗡️':'<b>Top</b>: bir taşa dokun, o <b>sütunun tamamını</b> vurur! 💣',2600)}
+function ovImg(src,x,y,w,cls){const i=document.createElement('img');i.src=src;i.className='ovb '+(cls||'');i.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;document.body.appendChild(i);return i}
+async function hammerAnim(r,c){const p=boardXY(c,r);const im=ovImg('img/i_hammer.png',p.x,p.y,CS*2.4,'hm');SND.swap();await sleep(380);shake=14;flash=.35;bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.45,s0:CS*.3,s1:CS*2.4});bfx('fx_spark',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.6,s1:CS*2.2,vr:6});SND.boom();setTimeout(()=>im.remove(),400)}
+async function useLine(t,r,c){SV[t]--;save();boostUI();busy=true;const cells=[];
+ if(t==='dagger'){for(let i=0;i<COLS;i++)cells.push([r,i]);const a=boardXY(-1,r),b=boardXY(COLS,r);const im=ovImg('img/i_dagger.png',a.x,a.y,CS*1.6,'dg');im.animate([{left:a.x+'px',transform:'translate(-50%,-50%) rotate(45deg)'},{left:b.x+'px',transform:'translate(-50%,-50%) rotate(45deg)'}],{duration:420,easing:'ease-in'});setTimeout(()=>im.remove(),420);beams.push({r,c,h:1,t:0});SND.rocket()}
+ else{for(let i=0;i<ROWS;i++)cells.push([i,c]);const a=boardXY(c,-1);const im=ovImg('img/i_cannon.png',a.x,a.y-CS*.3,CS*1.8,'cn');setTimeout(()=>{im.classList.add('fire');SND.boom();shake=12;beams.push({r,c,h:0,t:0});rockets.push({x:c,y:-1,dx:0,dy:1,t:0})},250);setTimeout(()=>im.remove(),900);await sleep(260)}
+ await sleep(120);moves=moves;await clearCells(cells);await gravity();await resolve();busy=false}
