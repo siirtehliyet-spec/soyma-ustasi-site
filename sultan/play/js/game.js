@@ -150,7 +150,7 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  const obst=[boxes.length&&{t:'box',n:boxes.length},ices.length&&{t:'ice',n:ices.length},chains.length&&{t:'chain',n:chains.length},vases.length&&{t:'vase',n:vases.length}].filter(Boolean);
  const ncol=Math.max(0,Math.min(n<5?1:(th&&th.includes('color')?3:2),3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*pal.length)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%pal.length];used.add(k);g.push({k,n:Math.min(obst.length?30:45,(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6))})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
- const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;const ease=n>10&&n%10===1;const RG=1+Math.min(.45,Math.floor((n-1)/20)*.07);g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*RG)});if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));if(ease)g.forEach(x=>x.n=Math.round(x.n*.85));
+ const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;const ease=n>10&&n%10===1;const RG=1+Math.min(.45,Math.floor((n-1)/20)*.07);g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*RG)});if(hard)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*(hard===2?1.35:1.18))});if(ease)g.forEach(x=>{if(typeof x.k==='number')x.n=Math.round(x.n*.85)});
  return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0)+(ease?3:0),ease,goals:g,boxes,ices,chains,vases,pal,mask,hard}}
 
 
@@ -513,3 +513,4 @@ function realmPal(n,r){const R=realmOf(n);const want=n<=10?4:5;const pool=R.p.ma
 (function(){const sl=startLevel;window.startLevel=startLevel=function(n){const R=realmOf(n);SV.realmSeen=SV.realmSeen||0;const r=sl.apply(this,arguments);if(n>1&&(n-1)%20===0&&SV.realmSeen<R.i+1){SV.realmSeen=R.i+1;save();setTimeout(()=>realmIntro(R),900)}const t=$('lvlTag');if(t&&lvl){if(lvl.ease)t.textContent+=' · Kolay';if(n%20===0)t.textContent='Bölüm '+n+' · Diyar Finali'}return r}})();
 function realmIntro(R){const show=R.p.slice(0,6);modal(`<div class="rhd">Yeni Diyar</div><h2>${R.n}</h2><div class="rset">${show.map((k,i)=>`<img src="img/p${k}.png" style="animation-delay:${.15+i*.12}s">`).join('')}</div><p>Yeni şekerler seni bekliyor!</p><button onclick="closeModal()">Hadi Başla!</button>`);SND.win&&SND.win();typeof voice==='function'&&voice('masallah',true)}
 
+window.levelDefX=levelDef;
