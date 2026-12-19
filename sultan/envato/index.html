@@ -1,0 +1,16 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sultan Match – Envato Ses & Müzik Seçimi</title>
+<style>body{margin:0;font:16px -apple-system,system-ui,sans-serif;background:linear-gradient(#4a0f78,#2a0a40);color:#fff;padding:14px 12px 130px}h1{font-size:21px;color:#ffd96a;margin:6px 0}p{opacity:.85;margin:4px 0 12px}
+.row{background:rgba(255,255,255,.09);border:2px solid #f5c04a55;border-radius:16px;padding:10px;margin:10px 0}.row h3{margin:0 0 8px;font-size:17px}
+.it{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;margin:5px 0;background:#3a1060;border:2px solid transparent}.it.sel{border-color:#7cf06a;background:#2c5a2a}
+.it button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #f5c04a;background:#5a2a8a;color:#fff;font-size:18px}.it span{flex:1;font-size:14px}.it small{opacity:.6}
+#out{position:fixed;left:0;right:0;bottom:0;background:#1c0630;border-top:3px solid #f5c04a;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}#out button{width:100%;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:linear-gradient(#ffb347,#ff7a00);color:#fff}#txt{font:12px monospace;margin-bottom:6px;word-break:break-all;opacity:.85}</style></head><body>
+<h1>🎵 Envato – Müzik & Ses Seçimi</h1><p>▶ ile dinle, satıra dokunarak seç (yeşil). Fon müziği önizlemeleri filigranlı olabilir; indirince temiz gelir. Bitince alttaki butonla kopyala, bana yapıştır.</p>
+<div id="list">Yükleniyor…</div><div id="out"><div id="txt"></div><button onclick="cp()">Seçimimi kopyala</button></div>
+<script>
+const N={music:'🎵 Fon müziği',pop:'Taş patlatma',swap:'Taş kaydırma',boom:'Bomba',rocket:'Roket',zap:'Nazar küresi',special:'Özel taş oluşunca',combo:'Kombo',ice:'Buz kırılma',chain:'Zincir kopma',vase:'Çömlek kırılma',crate:'Sandık kırılma',click:'Buton',win:'Bölüm kazanma',lose:'Bölüm kaybetme'};
+let D,sel={},cur=null,curB=null;
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;document.getElementById('list').innerHTML=Object.keys(N).filter(k=>d[k]).map(k=>`<div class="row"><h3>${N[k]}</h3>${d[k].map((x,i)=>`<div class="it" data-k="${k}" data-i="${i}"><button>▶</button><span>${i+1}. ${x.t}<br><small>${x.by}</small></span></div>`).join('')}</div>`).join('');
+ document.querySelectorAll('.it').forEach(el=>{const k=el.dataset.k,i=+el.dataset.i,b=el.querySelector('button');b.onclick=e=>{e.stopPropagation();if(cur){cur.pause();if(curB)curB.textContent='▶'}if(curB===b){curB=null;return}cur=new Audio(D[k][i].pv);cur.play();b.textContent='⏸';curB=b;cur.onended=()=>{b.textContent='▶';curB=null}};el.onclick=()=>{sel[k]=i+1;el.parentElement.querySelectorAll('.it').forEach(x=>x.classList.toggle('sel',x===el));upd()}});upd()});
+function txt(){return 'Envato: '+Object.keys(N).map(k=>k+'='+(sel[k]||'-')).join(' ')}function upd(){document.getElementById('txt').textContent=txt()}
+function cp(){const t=txt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Kopyalandı! Claude sohbetine yapıştır.')).catch(()=>prompt('Kopyala:',t))}
+</script></body></html>
