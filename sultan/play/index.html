@@ -194,6 +194,14 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #boosters{gap:8px!important}
 #credits{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);text-align:center;font:600 10px system-ui;color:rgba(255,255,255,.55);pointer-events:none;z-index:3}body:has(#game.on) #credits{display:none}
 #sultan{transition:opacity .5s}#sultan:not(.ok){opacity:0}
+
+#boosters b{right:-8px!important;bottom:auto!important;top:-8px!important;font-size:11px!important;padding:0 5px!important;min-width:16px;text-align:center;line-height:16px;z-index:2}
+#boosters button img{width:40px!important;height:40px!important;margin-top:2px}
+#boosters button.on{outline:none!important;box-shadow:0 0 0 3px #fff,0 0 18px 6px #ffd24a!important;transform:translateY(-6px) scale(1.08)}
+#boardWrap.toolOn #board{filter:drop-shadow(0 0 14px #ffd24a) drop-shadow(0 0 4px #fff)!important;animation:tglow 1s ease-in-out infinite alternate}
+@keyframes tglow{to{filter:drop-shadow(0 0 26px #ffb21a) drop-shadow(0 0 8px #fff)}}
+.ovb.dg{filter:drop-shadow(0 0 14px #bfe9ff) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@media (min-width:700px){#boosters button img{width:56px!important;height:56px!important}}
 </style>
 </head>
 <body>
@@ -217,7 +225,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=25"></script>
+<script src="js/game.js?v=26"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
