@@ -249,7 +249,7 @@ async function resolve(swapA,swapB){combo=0;
   // keep spawn cells alive as new specials
   await clearCells(cells,true);
   for(const s of spawns){const [r,c]=s.pos;const p=P(-1,s.sp);p.x=c;p.y=r;p.s=.2;grid[r][c]=p;burstAt(c,r,'#fff',10);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.9,s0:CS*.5,s1:CS*3,vr:2});bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.3,s1:CS*2.2});SND.special()}
-  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo>=2)toast(['Güzel!','Harika!','Muhteşem!','Maşallah!','Efsane!'][Math.min(4,combo-2)]);
+  if(combo>=2){SND.combo();flash=Math.max(flash,.25);bfx('fx_rays',BW/2,BH/2,{dur:1,s0:BW*.3,s1:BW*1.3,vr:1,a0:.6})}if(combo>=2){const big=combo>=4;toast(big?'Maşallah!':'Kombo!');voice(big?'masallah':'kombo')}
   await gravity();swapA=swapB=null}
  hudGoals();
  if(window.BONUS)return;
@@ -397,7 +397,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();e
 (function(){const b=document.createElement('button');b.id='musBtn';const set=()=>{b.textContent=MUS.on?'🔊':'🔇'};set();b.onclick=e=>{e.stopPropagation();MUS.on=!MUS.on;localStorage.setItem('sm_mute',MUS.on?'0':'1');AU.mv=MUS.on?.9:0;if(MUS.on)musStart();else musStop();set()};AU.mv=MUS.on?.9:0;document.body.appendChild(b)})();
 
 // ---- ElevenLabs efekt sesleri (gerçek kayıtlar); yüklenene kadar sentez sesler çalar
-const SFXB={};function sfxLoad(){const a=ac();['pop','swap','boom','rocket','zap','ice','chain','vase','crate','combo','win','lose','special','click'].forEach(k=>fetch('sfx/'+k+'.m4a?v=3').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SFXB[k]=buf}).catch(()=>{}))}
+const SFXB={};function sfxLoad(){const a=ac();['pop','swap','boom','rocket','zap','ice','chain','vase','crate','combo','win','lose','special','click','masallah','kombo'].forEach(k=>fetch('sfx/'+k+'.m4a?v=4').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SFXB[k]=buf}).catch(()=>{}))}
 function sfx(k,v,rate){const b=SFXB[k];if(!b)return false;try{const a=ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=(v||1)*AU.mv;s.connect(g);g.connect(AU.out);s.start();return true}catch(e){return false}}
 addEventListener('pointerdown',function once(){sfxLoad();removeEventListener('pointerdown',once)});
 (function(){const W={pop:k=>sfx('pop',.7,[1,1.06,1.19,1.26,1.41,1.5,1.59][Math.min(6,combo)]),swap:()=>sfx('swap',.6),boom:()=>sfx('boom',.9),rocket:()=>sfx('rocket',.7),zap:()=>sfx('zap',.75),ice:()=>sfx('ice',.8),chain:()=>sfx('chain',.8),crack:v=>sfx(v?'vase':'crate',.8),special:()=>sfx('special',.75),combo:()=>sfx('combo',.6),click:()=>sfx('click',.8),win:()=>sfx('win',.9),lose:()=>sfx('lose',.8)};
@@ -426,7 +426,7 @@ function lvlBanner(n){let b=$('lvlBan');if(!b){b=document.createElement('div');b
 // ---- Sultan Bonusu: kalan hamleler havai fişeğe dönüşür
 const bflies=[];
 async function sultanBonus(){if(moves<=0)return win();window.LASTM=moves;window.BONUS=1;busy=true;
- const ban=$('lvlBan')||document.createElement('div');if(!ban.id){ban.id='lvlBan';document.body.appendChild(ban)}ban.innerHTML='<div class="hd">HARİKA!</div><div class="t">Sultan Bonusu</div><div class="g"><span style="font-size:20px">Kalan hamleler patlıyor! 🎆</span></div>';ban.classList.remove('on','out');void ban.offsetWidth;ban.classList.add('on');SND.combo();mood('sultan_win',6000);await sleep(1300);ban.classList.add('out');setTimeout(()=>ban.classList.remove('on','out'),500);
+ const ban=$('lvlBan')||document.createElement('div');if(!ban.id){ban.id='lvlBan';document.body.appendChild(ban)}ban.innerHTML='<div class="hd">HARİKA!</div><div class="t">Sultan Bonusu</div><div class="g"><span style="font-size:20px">Kalan hamleler patlıyor! 🎆</span></div>';ban.classList.remove('on','out');void ban.offsetWidth;ban.classList.add('on');SND.combo();voice('masallah',true);mood('sultan_win',6000);await sleep(1300);ban.classList.add('out');setTimeout(()=>ban.classList.remove('on','out'),500);
  let n=Math.min(moves,15);const kinds=['rh','rv','bomb','rh','rv','carpet'];
  while(n-->0&&moves>0){moves--;setMoves();$('movesBox').classList.remove('bump');void $('movesBox').offsetWidth;$('movesBox').classList.add('bump');
   const C=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(p&&!p.sp&&!p.die&&!locked(r,c))C.push([r,c])}if(!C.length)break;const [r,c]=C[(rnd()*C.length)|0];
@@ -457,3 +457,4 @@ function addScore(v){SCORE+=v;scoreUI(true)}
 function scoreUI(bump){const el=$('scoreRow');if(!el)return;const th=starTh(),max=th[2]*1.08,pct=Math.min(100,SCORE/max*100);$('scFill').style.width=pct+'%';$('scTxt').textContent=SCORE.toLocaleString('tr-TR');
  [1,2,3].forEach(i=>{const s=$('st'+i);if(!s)return;const need=i===1?th[2]*.28:th[i-1];s.style.left=Math.min(97,need/max*100)+'%';const on=SCORE>=need&&(i>1||SCORE>0);if(on&&!s.classList.contains('on')){s.classList.add('on');if(bump){SND.special&&SND.special();const b=s.getBoundingClientRect();for(let k=0;k<1;k++){const d=document.createElement('div');d.className='goalDone';d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';d.innerHTML='<img src="img/i_star.png">';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}}}if(!on)s.classList.remove('on')});
  if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
+let VT=0;function voice(k,force){const t=performance.now();if(!force&&t-VT<1400)return;VT=t;sfx(k,1.25)}
