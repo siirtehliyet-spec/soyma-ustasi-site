@@ -176,6 +176,13 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 .goalDone{position:fixed;z-index:14;pointer-events:none;transform:translate(-50%,-50%)}.goalDone img{width:54px;animation:gd 1.1s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 0 12px #7cf06a)}
 @keyframes gd{0%{transform:scale(0) rotate(-40deg)}40%{transform:scale(1.4) rotate(0)}70%{transform:scale(1)}100%{transform:scale(.6) translateY(-30px);opacity:0}}
 #movesBox.bump{animation:mbump .25s}@keyframes mbump{50%{transform:scale(1.25)}}
+
+#home{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#logoW{flex:none}#logo{max-height:15vh!important}
+#sultan{width:min(250px,60vw,24vh)!important;flex:none;-webkit-mask-image:linear-gradient(#000 90%,transparent)!important;mask-image:linear-gradient(#000 90%,transparent)!important}
+#sub{flex:none}
+#play{flex:none;margin:4px 0 8px!important}
+#palace{flex:1 0 auto!important;min-height:200px;overflow:visible!important}
 </style>
 </head>
 <body>
@@ -199,6 +206,6 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=18"></script>
+<script src="js/game.js?v=19"></script>
 </body>
 </html>

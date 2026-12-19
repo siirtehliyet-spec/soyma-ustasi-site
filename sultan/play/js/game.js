@@ -82,7 +82,7 @@ const SIMG={},FXI={};const pops=[];const fxs=[];let lastAct=performance.now(),hi
 ['fx_boom','fx_spark','fx_orb','fx_smoke','fx_embers','fx_ring','fx_bolt','fx_rays'].forEach(k=>{const im=new Image();im.onload=()=>{FXI[k]=im;if(k==='fx_spark')SPRITE.spark=im};im.src='img/'+k+'.png?v=1'});
 function bfx(k,x,y,o){fxs.push(Object.assign({k,x,y,t:0,dur:.5,s0:CS*.4,s1:CS*1.4,rot:Math.random()*6,vr:0,add:1,a0:1},o||{}))}
 const AV={cur:'sultan',prev:null,t:1,kick:0};function mood(k,ms){if(!SIMG[k])return;if(AV.cur!==k){AV.prev=AV.cur;AV.cur=k;AV.t=0;AV.kick=1}clearTimeout(mood.t);if(k!=='sultan')mood.t=setTimeout(()=>mood('sultan'),ms||1600)}
-function poseDraw(g,k,S,a,dy,sc){const im=SIMG[k];if(!im||a<=0)return;const h=S*sc,w=h*im.naturalWidth/im.naturalHeight;g.globalAlpha=a;g.drawImage(im,(S-w)/2,S-h+dy,w,h);g.globalAlpha=1}
+function poseDraw(g,k,S,a,dy,sc){const im=SIMG[k];if(!im||a<=0)return;const ar=im.naturalWidth/im.naturalHeight;let h=S*sc,w=h*ar;if(w>S*.98){w=S*.98;h=w/ar}g.globalAlpha=a;g.drawImage(im,(S-w)/2,S-h+dy,w,h);g.globalAlpha=1}
 (function avLoop(){const a=$('avatar');if(a&&$('game').classList.contains('on')){const g=a.getContext('2d'),t=performance.now()/1000;AV.t=Math.min(1,AV.t+1/60/.42);
  g.clearRect(0,0,148,148);const gr=g.createLinearGradient(0,0,0,148);gr.addColorStop(0,'#5aa0f0');gr.addColorStop(1,'#1c4c9a');g.fillStyle=gr;g.fillRect(0,0,148,148);
  const u=AV.t;let sx=1,sy=1,dy=0;if(u<.25){const q=u/.25;sy=1-.22*q;sx=1+.12*q}else{const q=(u-.25)/.75,sp=Math.exp(-4*q)*Math.cos(q*14);sy=1+.18*sp;sx=1-.1*sp;dy=-Math.max(0,Math.sin(q*Math.PI))*10*(1-q)}
