@@ -166,7 +166,7 @@ addEventListener('resize',()=>{if($('game').classList.contains('on'))layout()});
 function randK(){const pl=lvl&&lvl.pal||[0,1,2,3,4];return pl[(rnd()*pl.length)|0]}
 function locked(r,c){return inB(r,c)&&(ice[r][c]>0||chn[r][c]>0)}
 function isHole(r,c){return box[r]&&box[r][c]===HOLE}
-function startLevel(n){setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const q=grid[r]&&grid[r][c];if(q){q.y=r-ROWS-1-c*.35-rnd()*.3;q.vy=0}}snd(660,.1,'triangle',.04)},0);lastAct=performance.now();hintMv=null;fxs.length=0;lvl=levelDef(n);moves=lvl.moves;over=false;busy=false;goals=lvl.goals.map(g=>({...g,left:g.n}));
+function startLevel(n){SCORE=0;setTimeout(scoreUI,50);setTimeout(()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const q=grid[r]&&grid[r][c];if(q){q.y=r-ROWS-1-c*.35-rnd()*.3;q.vy=0}}snd(660,.1,'triangle',.04)},0);lastAct=performance.now();hintMv=null;fxs.length=0;lvl=levelDef(n);moves=lvl.moves;over=false;busy=false;goals=lvl.goals.map(g=>({...g,left:g.n}));
  grid=[];box=[];ice=[];chn=[];vas=[];for(let r=0;r<ROWS;r++){grid.push(Array(COLS).fill(null));box.push(Array(COLS).fill(0));ice.push(Array(COLS).fill(0));chn.push(Array(COLS).fill(0));vas.push(Array(COLS).fill(0))}
  if(lvl.mask)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lvl.mask[r][c]==='x')box[r][c]=HOLE;
  for(const [r,c,hp] of lvl.boxes)box[r][c]=hp;for(const [r,c] of lvl.vases){box[r][c]=2;vas[r][c]=1}for(const [r,c,hp] of lvl.ices)ice[r][c]=hp;for(const [r,c] of lvl.chains)chn[r][c]=1;
@@ -200,7 +200,7 @@ async function clearCells(list,fromMatch){// list of [r,c]
   const p=grid[r][c];if(!p||p.die)continue;
   if(locked(r,c)){const X=(c+.5)*CS,Y=(r+.5)*CS;if(ice[r][c]>0){ice[r][c]--;burstAt(c,r,'#cfeeff',12);bfx('fx_ring',X,Y,{dur:.4,s0:CS*.3,s1:CS*1.3});SND.ice();if(!ice[r][c])goalTick('ice',c,r)}else{chn[r][c]=0;burstAt(c,r,'#9aa0aa',10);SND.chain();goalTick('chain',c,r)}p.jig=1;continue}
   if(fromMatch&&!p.sp)for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const k2=(r+dr)*COLS+c+dc;if(inB(r+dr,c+dc)&&box[r+dr][c+dc]&&!hitB.has(k2)){hitB.add(k2);hitBox(r+dr,c+dc)}}
-  p.die=1;p.dt=0;if(p.k>=0)goalTick(p.k,c,r);burstAt(c,r,p.k>=0?COLORS[p.k]:'#ffd24a',9);
+  p.die=1;p.dt=0;if(!fromMatch)addScore(p.sp?40:15);if(p.k>=0)goalTick(p.k,c,r);burstAt(c,r,p.k>=0?COLORS[p.k]:'#ffd24a',9);
   if(p.sp)for(const cc of blastCells(r,c,p.sp,p.tk))q.push(cc)}
  SND.pop();await sleep(170);
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&grid[r][c].die)grid[r][c]=null}
@@ -245,7 +245,7 @@ function blockedAbove(r,c){for(let i=r-1;i>=0;i--){if(box[i][c]||locked(i,c))ret
 async function resolve(swapA,swapB){combo=0;
  while(true){const groups=findGroups();if(!groups.length)break;combo++;if(combo===3)mood('sultan_win',1500);
   const spawns=[];let cells=[];
-  for(const g of groups){{let sx=0,sy=0;g.cells.forEach(([a,b])=>{sx+=b;sy+=a});const n=g.cells.length;pops.push({x:(sx/n+.5)*CS,y:(sy/n+.5)*CS,t:0,s:'+'+n*10*combo,col:g.k>=0?['#ffb0a8','#a8d0ff','#ffe58a','#b8ffb0','#e2bfff','#ffc890','#ffb8d8','#ffffff'][g.k]||'#fff':'#fff'})}cells.push(...g.cells);const sp=specialFor(g);if(sp){let pos=g.cells[Math.floor(g.cells.length/2)];for(const s of [swapA,swapB])if(s&&g.cells.some(([a,b])=>a===s[0]&&b===s[1])){pos=s;break}spawns.push({pos,sp,k:g.k})}}
+  for(const g of groups){{let sx=0,sy=0;g.cells.forEach(([a,b])=>{sx+=b;sy+=a});const n=g.cells.length;addScore(n*10*combo);pops.push({x:(sx/n+.5)*CS,y:(sy/n+.5)*CS,t:0,s:'+'+n*10*combo,col:g.k>=0?['#ffb0a8','#a8d0ff','#ffe58a','#b8ffb0','#e2bfff','#ffc890','#ffb8d8','#ffffff'][g.k]||'#fff':'#fff'})}cells.push(...g.cells);const sp=specialFor(g);if(sp){let pos=g.cells[Math.floor(g.cells.length/2)];for(const s of [swapA,swapB])if(s&&g.cells.some(([a,b])=>a===s[0]&&b===s[1])){pos=s;break}spawns.push({pos,sp,k:g.k})}}
   // keep spawn cells alive as new specials
   await clearCells(cells,true);
   for(const s of spawns){const [r,c]=s.pos;const p=P(-1,s.sp);p.x=c;p.y=r;p.s=.2;grid[r][c]=p;burstAt(c,r,'#fff',10);bfx('fx_rays',(c+.5)*CS,(r+.5)*CS,{dur:.9,s0:CS*.5,s1:CS*3,vr:2});bfx('fx_ring',(c+.5)*CS,(r+.5)*CS,{dur:.5,s0:CS*.3,s1:CS*2.2});SND.special()}
@@ -350,7 +350,7 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100)}
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
 window.closeModal=()=>$('modal').classList.remove('on');
-function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const st=mv>=6?3:mv>=2?2:1;const coins=20+mv*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
+function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM!=null?window.LASTM:moves;window.LASTM=null;const th=starTh();const st=SCORE>=th[2]?3:SCORE>=th[1]?2:1;const coins=20+mv*5;SV.lvl++;SV.stars++;SV.coins+=coins;save();
  confettiBurst();modal(`<img class="msul" src="img/sultan_win.png"><h2>Bölüm Geçildi!</h2><div class="stars">${[0,1,2].map(i=>`<span class="s" style="animation-delay:${.25+i*.25}s;${i<st?'':'opacity:.25;filter:grayscale(1)'}">★</span>`).join('')}</div><p>+1 ★ yıldız · +${coins} 🪙</p><button onclick="closeModal();goHome()">Saraya Dön</button><button class="alt" onclick="closeModal();startLevel(SV.lvl)">Sonraki Bölüm</button>`)}
 function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
@@ -451,3 +451,9 @@ async function useLine(t,r,c){SV[t]--;save();boostUI();busy=true;const cells=[],
  else{for(let i=0;i<ROWS;i++)cells.push([i,c]);const a=boardXY(c,-1);const im=ovImg('img/i_cannon.png',a.x,a.y-CS*.2,CS*2,'cn');await sleep(280);im.classList.add('fire');SND.boom();shake=12;flash=.25;bfx('fx_smoke',(c+.5)*CS,-CS*.2,{dur:.8,s0:CS*.6,s1:CS*2.2,add:0,a0:.7});bfx('fx_boom',(c+.5)*CS,0,{dur:.35,s0:CS*.4,s1:CS*1.6,add:0});setTimeout(()=>im.remove(),700);
   rockets.push({x:c,y:-1,dx:0,dy:1,t:0});cells.forEach(([y,x],k)=>setTimeout(()=>{bfx('fx_boom',(x+.5)*CS,(y+.5)*CS,{dur:.35,s0:CS*.3,s1:CS*1.3,add:0});const p=grid[y][x];if(p)p.pop=1;shake=Math.max(shake,4)},k*(D/ROWS)))}
  await sleep(D+40);await clearCells(cells);await gravity();await resolve();busy=false}
+// ---- puan çubuğu ve yıldızlar
+let SCORE=0;function starTh(){const M=(lvl&&lvl.moves)||25;return[0,M*95,M*165]}
+function addScore(v){SCORE+=v;scoreUI(true)}
+function scoreUI(bump){const el=$('scoreRow');if(!el)return;const th=starTh(),max=th[2]*1.08,pct=Math.min(100,SCORE/max*100);$('scFill').style.width=pct+'%';$('scTxt').textContent=SCORE.toLocaleString('tr-TR');
+ [1,2,3].forEach(i=>{const s=$('st'+i);if(!s)return;const need=i===1?th[2]*.28:th[i-1];s.style.left=Math.min(97,need/max*100)+'%';const on=SCORE>=need&&(i>1||SCORE>0);if(on&&!s.classList.contains('on')){s.classList.add('on');if(bump){SND.special&&SND.special();const b=s.getBoundingClientRect();for(let k=0;k<1;k++){const d=document.createElement('div');d.className='goalDone';d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';d.innerHTML='<img src="img/i_star.png">';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}}}if(!on)s.classList.remove('on')});
+ if(bump){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}

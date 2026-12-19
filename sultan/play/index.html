@@ -202,6 +202,15 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 @keyframes tglow{to{filter:drop-shadow(0 0 26px #ffb21a) drop-shadow(0 0 8px #fff)}}
 .ovb.dg{filter:drop-shadow(0 0 14px #bfe9ff) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 @media (min-width:700px){#boosters button img{width:56px!important;height:56px!important}}
+
+#scoreRow{display:flex;align-items:center;gap:8px;width:min(440px,90vw);margin:2px 0 12px;flex:none}
+#scBar{position:relative;flex:1;height:14px;border-radius:999px;background:rgba(20,0,40,.75);border:2px solid #f5c04a;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+#scFill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd24a,#ff8a00,#ff3b8a);box-shadow:0 0 10px #ffb21a;transition:width .4s cubic-bezier(.2,1.2,.4,1)}
+.st{position:absolute;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);filter:grayscale(1) brightness(.6) drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:filter .3s,transform .3s}
+.st.on{filter:drop-shadow(0 0 8px #ffd24a);transform:translate(-50%,-50%) scale(1.2)}
+#scTxt{font:800 16px Barlow,sans-serif;color:#fff;min-width:58px;text-align:right;text-shadow:0 2px 0 #5a0a30}
+#scoreRow.bump #scTxt{animation:scb .3s}@keyframes scb{50%{transform:scale(1.25);color:#ffd96a}}
+#lvlTag{top:-2px!important}
 </style>
 </head>
 <body>
@@ -219,13 +228,14 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
   <div id="goals"><span class="lb">Hedef</span></div>
   <div id="movesBox"><span class="lb">Hamle</span><span id="moves">20</span></div>
  </div>
+ <div id="scoreRow"><div id="scBar"><div id="scFill"></div><img id="st1" class="st" src="img/i_star.png"><img id="st2" class="st" src="img/i_star.png"><img id="st3" class="st" src="img/i_star.png"></div><span id="scTxt">0</span></div>
  <div id="boardWrap"><span id="lvlTag"></span><canvas id="board"></canvas><img id="frameImg" src="img/cres.png"></div>
  <div id="boosters"><button data-b="hammer"><img src="img/i_hammer.png"><b id="bHammer">3</b></button><button data-b="dagger"><img src="img/i_dagger.png"><b id="bDagger">2</b></button><button data-b="cannon"><img src="img/i_cannon.png"><b id="bCannon">2</b></button><button data-b="shuffle"><img src="img/i_shuffle.png"><b id="bShuffle">2</b></button><button data-b="home" class="bx"><img src="img/i_close.png"></button></div>
 </div>
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=26"></script>
+<script src="js/game.js?v=27"></script>
 <div id="credits">Müzik: Envato Elements · Ses efektleri: ElevenLabs</div>
 </body>
 </html>
