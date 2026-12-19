@@ -175,6 +175,7 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #lvlBan .hd{display:inline-block;margin:-34px 0 4px;padding:3px 14px;border-radius:999px;background:linear-gradient(#ff6a5a,#c2185b);border:3px solid #f5c04a;font:800 15px Barlow;color:#fff;letter-spacing:1px}#lvlBan .hd.s{background:linear-gradient(#ff3b3b,#7a0000)}
 .goalDone{position:fixed;z-index:14;pointer-events:none;transform:translate(-50%,-50%)}.goalDone img{width:54px;animation:gd 1.1s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 0 12px #7cf06a)}
 @keyframes gd{0%{transform:scale(0) rotate(-40deg)}40%{transform:scale(1.4) rotate(0)}70%{transform:scale(1)}100%{transform:scale(.6) translateY(-30px);opacity:0}}
+#movesBox.bump{animation:mbump .25s}@keyframes mbump{50%{transform:scale(1.25)}}
 </style>
 </head>
 <body>
@@ -198,6 +199,6 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=17"></script>
+<script src="js/game.js?v=18"></script>
 </body>
 </html>
