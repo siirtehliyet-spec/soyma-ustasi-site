@@ -183,6 +183,9 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 #sub{flex:none}
 #play{flex:none;margin:4px 0 8px!important}
 #palace{flex:1 0 auto!important;min-height:200px;overflow:visible!important}
+.chip[style*="margin-left:auto"]{display:none!important}
+
+@media (min-width:700px){#home{zoom:1.35}#hud{width:min(660px,96vw)!important}#avatar,#movesBox{width:96px!important;height:96px!important}#movesBox{font-size:44px!important}#boosters button{width:76px!important;height:76px!important}#boosters button img{width:58px!important;height:58px!important}.goal canvas{width:48px!important;height:48px!important}.goal{font-size:20px!important}}
 </style>
 </head>
 <body>
@@ -206,6 +209,6 @@ body::before{background:linear-gradient(rgba(60,10,80,.18),rgba(20,5,35,0) 40%,r
 <div id="modal"><div id="mbox"></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="js/game.js?v=20"></script>
+<script src="js/game.js?v=21"></script>
 </body>
 </html>

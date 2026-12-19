@@ -150,7 +150,7 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  const ncol=Math.max(0,Math.min(n<5?1:2,3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*5)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%5];used.add(k);g.push({k,n:(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6)})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
  const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));
- return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0),goals:g,boxes,ices,chains,vases,pal,mask,hard}}
+ return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0),goals:g,boxes,ices,chains,vases,pal,mask,hard}}
 
 
 // ---------- board state
@@ -159,7 +159,7 @@ let ice=[],chn=[],vas=[],grid=[],box=[],goals=[],moves=0,busy=false,lvl=null,ove
 const parts=[],beams=[];
 function P(k,sp){return{k,sp:sp||null,id:++uid,x:0,y:0,s:1,die:0}}
 function inB(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS}
-function layout(){DPR=Math.min(2,devicePixelRatio||1);const wrap=$('boardWrap');const FB=18;const W=Math.min(480,innerWidth*.96)-FB*2,H=wrap.clientHeight-4-FB*2;CS=Math.floor(Math.min(W/COLS,H/ROWS));BW=CS*COLS;BH=CS*ROWS;
+function layout(){DPR=Math.min(2,devicePixelRatio||1);const wrap=$('boardWrap');const FB=18;const W=Math.min(innerWidth>=700?660:480,innerWidth*.96)-FB*2,H=wrap.clientHeight-4-FB*2;CS=Math.floor(Math.min(W/COLS,H/ROWS));BW=CS*COLS;BH=CS*ROWS;
  cv.width=BW*DPR;cv.height=BH*DPR;cv.style.width=BW+'px';cv.style.height=BH+'px';cx.setTransform(DPR,0,0,DPR,0,0);requestAnimationFrame(()=>{const f=$('frameImg');if(!f)return;f.style.left=(cv.offsetLeft+18+BW/2-24)+'px';f.style.top=(cv.offsetTop-14)+'px'})}
 addEventListener('resize',()=>{if($('game').classList.contains('on'))layout()});
 function randK(){const pl=lvl&&lvl.pal||[0,1,2,3,4];return pl[(rnd()*pl.length)|0]}
@@ -353,9 +353,10 @@ function win(){over=true;mood('sultan_win',4000);SND.win();const mv=window.LASTM
 function lose(){over=true;mood('sultan_sad',4000);SND.lose();modal(`<img class="msul" src="img/sultan_sad.png"><h2 style="color:#5a2a6a">Hamle Bitti</h2><p>Hedefe çok az kaldı!</p><button class="alt" onclick="closeModal();extraMoves()">+5 hamle · 60 🪙</button><br><button class="gray" onclick="closeModal();startLevel(SV.lvl)">Tekrar Dene</button><button class="gray" onclick="closeModal();goHome()">Saray</button>`)}
 window.extraMoves=()=>{if(SV.coins<60){toast('Altın yetmiyor');setTimeout(()=>lose(),900);return}SV.coins-=60;save();moves+=5;over=false;setMoves();toast('+5 hamle!');SND.special()};
 window.startLevel=startLevel;window.goHome=goHome;
-const TASKS=[{id:'fountain',i:'⛲',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',i:'🧶',n:'Taht odasına halı ser',c:2},{id:'lamps',i:'🪔',n:'Kandilleri yak',c:2},{id:'tiles',i:'🟦',n:'İznik çinilerini yenile',c:3},{id:'garden',i:'🌷',n:'Lale bahçesini ek',c:3},{id:'throne',i:'👑',n:'Altın tahtı cilala',c:4},{id:'dome',i:'🕌',n:'Kubbeyi altınla kapla',c:5}];
+const TASKS=[{id:'fountain',n:'Avludaki çeşmeyi onar',c:1},{id:'carpet',n:'Taht odasına halı ser',c:2},{id:'lamps',n:'Kandilleri yak',c:2},{id:'tiles',n:'İznik çinilerini yenile',c:3},{id:'garden',n:'Lale bahçesini ek',c:3},{id:'coffee',n:'Kahve köşesini kur',c:3},{id:'throne',n:'Altın tahtı cilala',c:4},{id:'dome',n:'Kubbeyi altınla kapla',c:5},{id:'crown',n:'Sultanın tacını parlat',c:5},
+ {id:'fountain2',img:'fountain',n:'Mermer havuzu doldur',c:5},{id:'tiles2',img:'tiles',n:'Harem duvarlarını süsle',c:6},{id:'lamps2',img:'lamps',n:'Bahçeye fenerler as',c:6},{id:'garden2',img:'garden',n:'Lale bayramı hazırla',c:7},{id:'carpet2',img:'carpet',n:'Divanhaneye halı ser',c:7},{id:'coffee2',img:'coffee',n:'Misafir odasını döşe',c:8},{id:'throne2',img:'throne',n:'Elçi kabul salonunu aç',c:8},{id:'dome2',img:'dome',n:'Minareleri onar',c:9},{id:'crown2',img:'crown',n:'Hazine odasını doldur',c:10},{id:'tiles3',img:'tiles',n:'Çini köşkü yenile',c:10},{id:'dome3',img:'dome',n:'Sarayın büyük açılışı',c:12}];
 function goHome(){show('home');$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('play').textContent='Bölüm '+SV.lvl;
- $('tasks').innerHTML=TASKS.map(t=>{const d=SV.tasks[t.id];return `<div class="task ${d?'done':''}"><img class="ti" src="img/t_${t.id}.png"><span class="tn">${t.n}</span>${d?'<img class="tk" src="img/i_check.png">':`<button data-t="${t.id}" ${SV.stars<t.c?'disabled':''}>${SV.stars<t.c?'<img src="img/i_lock.png">':''}${t.c} <img src="img/i_star.png"></button>`}</div>`}).join('');
+ $('tasks').innerHTML=TASKS.map(t=>{const d=SV.tasks[t.id];return `<div class="task ${d?'done':''}"><img class="ti" src="img/t_${t.img||t.id}.png"><span class="tn">${t.n}</span>${d?'<img class="tk" src="img/i_check.png">':`<button data-t="${t.id}" ${SV.stars<t.c?'disabled':''}>${SV.stars<t.c?'<img src="img/i_lock.png">':''}${t.c} <img src="img/i_star.png"></button>`}</div>`}).join('');
  const g=$('sultan').getContext('2d');g.clearRect(0,0,520,520);drawSultan(g,520)}
 $('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=TASKS.find(x=>x.id===b.dataset.t);if(SV.stars<t.c)return;SV.stars-=t.c;SV.tasks[t.id]=1;save();SND.win();toast('Tamamlandı!');goHome()});
 $('play').onclick=()=>{SND.click();startLevel(SV.lvl)};
