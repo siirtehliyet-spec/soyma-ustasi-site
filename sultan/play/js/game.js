@@ -141,13 +141,14 @@ function levelDef(n){const r=k=>{let x=Math.sin(n*99.13+k*7.7)*10000;return x-Ma
  const occ=new Set();const free=(R,C)=>inB(R,C)&&!hole(R,C)&&!occ.has(R*COLS+C);const take=(R,C)=>occ.add(R*COLS+C);
  let pal=[0,1,2,3,4];if(n>=6){const sh=[0,1,2,3,4,5,6,7].map((k,i)=>[r(20+i),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);pal=sh.slice(0,5);if(n%4===0&&!pal.includes(5))pal[4]=5;if(n%4===2&&!pal.includes(6))pal[3]=6}
  const boxes=[],ices=[],chains=[],vases=[];const g=[];
- const heavy=(n>=4&&(n%3===1||n>=11))+(n>=7&&n%2===1)+(n>=9&&n%3!==1);if(n>=3){const rowsB=n<12||heavy>=2?1:2;for(let i=0;i<rowsB;i++){let row=ROWS-1-i;while(row>0&&[...Array(COLS).keys()].every(c=>hole(row,c)))row--;for(let c=0;c<COLS;c++)if(((n%2&&heavy<2)||c%2===i%2)&&free(row,c)){const hp=n>=12&&i===0&&n%3===0?3:n>=10&&i===0?2:1;boxes.push([row,c,hp]);take(row,c)}}}
- if(n>=4&&(n%3===1||n>=11)){const cnt=Math.min(heavy>=2?10:14,6+Math.floor(n/3));const pat=Math.floor(r(30)*3);let k=0;
+ const TH=[['box'],['ice'],['chain','box'],['vase'],['ice','vase'],['color'],['box','ice'],['chain'],['vase','box'],['ice','chain'],['marble','box'],['color','ice']];const th=n<8?null:TH[(n*5+Math.floor(n/12))%TH.length];const want=k=>!th||th.includes(k);
+ const heavy=(n>=4&&(n%3===1||n>=11)&&want('ice'))+(n>=7&&n%2===1&&want('chain'))+(n>=9&&n%3!==1&&want('vase'));if(n>=3&&(want('box')||want('marble'))){const rowsB=n<12||heavy>=2?1:2;for(let i=0;i<rowsB;i++){let row=ROWS-1-i;while(row>0&&[...Array(COLS).keys()].every(c=>hole(row,c)))row--;for(let c=0;c<COLS;c++)if(((n%2&&heavy<2)||c%2===i%2)&&free(row,c)){const hp=(th&&th.includes('marble')&&i===0)?3:n>=12&&i===0&&n%3===0?3:n>=10&&i===0?2:1;boxes.push([row,c,hp]);take(row,c)}}}
+ if(n>=4&&(n%3===1||n>=11)&&want('ice')){const cnt=Math.min(heavy>=2?10:14,6+Math.floor(n/3));const pat=Math.floor(r(30)*3);let k=0;
   for(let R=1;R<ROWS-1&&k<cnt;R++)for(let C=0;C<COLS&&k<cnt;C++){const ok=pat===0?(R>=3&&R<=5):pat===1?((R+C)%2===0&&R>=2&&R<=6):((C===1||C===6||C===3||C===4)&&R>=2&&R<=6);if(ok&&free(R,C)){ices.push([R,C,n>=9&&(R+C)%3===0?2:1]);take(R,C);k++}}}
- if(n>=7&&n%2===1){const cnt=Math.min(heavy>=2?5:8,3+Math.floor(n/6));let k=0,t=0;while(k<cnt&&t<300){t++;const R=1+Math.floor(r(40+t)*(ROWS-3)),C=Math.floor(r(80+t)*COLS);if(free(R,C)){chains.push([R,C]);take(R,C);k++}}}
- if(n>=9&&n%3!==1){const cnt=Math.min(heavy>=2?4:6,2+Math.floor(n/8));let k=0,t=0;while(k<cnt&&t<300){t++;const R=2+Math.floor(r(140+t)*(ROWS-4)),C=Math.floor(r(180+t)*COLS);if(free(R,C)){vases.push([R,C]);take(R,C);k++}}}
+ if(n>=7&&(n%2===1||th)&&want('chain')){const cnt=Math.min(heavy>=2?5:8,3+Math.floor(n/6));let k=0,t=0;while(k<cnt&&t<300){t++;const R=1+Math.floor(r(40+t)*(ROWS-3)),C=Math.floor(r(80+t)*COLS);if(free(R,C)){chains.push([R,C]);take(R,C);k++}}}
+ if(n>=9&&(n%3!==1||th)&&want('vase')){const cnt=Math.min(heavy>=2?4:6,2+Math.floor(n/8));let k=0,t=0;while(k<cnt&&t<300){t++;const R=2+Math.floor(r(140+t)*(ROWS-4)),C=Math.floor(r(180+t)*COLS);if(free(R,C)){vases.push([R,C]);take(R,C);k++}}}
  const obst=[boxes.length&&{t:'box',n:boxes.length},ices.length&&{t:'ice',n:ices.length},chains.length&&{t:'chain',n:chains.length},vases.length&&{t:'vase',n:vases.length}].filter(Boolean);
- const ncol=Math.max(0,Math.min(n<5?1:2,3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*5)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%5];used.add(k);g.push({k,n:(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6)})}
+ const ncol=Math.max(0,Math.min(n<5?1:(th&&th.includes('color')?3:2),3-obst.length));const used=new Set();for(let i=0;i<ncol;i++){let k=pal[Math.floor(r(i)*5)];while(used.has(k))k=pal[(pal.indexOf(k)+1)%5];used.add(k);g.push({k,n:Math.min(obst.length?30:45,(obst.length?10:12)+Math.floor(n*1.3)+Math.floor(r(i+3)*6))})}
  g.push(...obst.slice(0,3));if(!g.length)g.push({k:pal[0],n:20});
  const hard=n>=10&&n%10===0?2:n>=5&&n%5===0?1:0;if(hard)g.forEach(x=>x.n=Math.round(x.n*(hard===2?1.35:1.18)));
  return{moves:clamp(30-Math.floor(n/4),22,30)+obst.length*3-(hard?2:0)+(n>=20?2:0)+(n>=40?2:0),goals:g,boxes,ices,chains,vases,pal,mask,hard}}
@@ -384,8 +385,13 @@ const DRUM='D.t.D.t.D.ttD.t.';// düm-tek
 function musTick(){if(!MUS.playing)return;const a=ac(),spb=60/104/2;while(MUS.next<a.currentTime+.15){const s=MUS.step,bar=Math.floor(s/8)%MEL.length,n=MEL[bar][s%8],dt=Math.max(0,(MUS.next-a.currentTime));const save=AU.mv;
   setTimeout(()=>{if(!MUS.playing)return;AU.mv=.42;if(n>=0)pluck(HZ[n],.38,.9,s%2===0?1:0);if(s%8===0)pluck(HZ[0]/2,.45,1.6);if(s%16===8)pluck(HZ[4]/2,.35,1.4);const d=DRUM[s%16];if(d==='D')drum(.22);else if(d==='t')noise(.06,.09,'highpass',3500);if(s%32===28)[7,9,11].forEach((k,i)=>setTimeout(()=>pluck(HZ[k],.18,.7,1),i*60));AU.mv=save},dt*1000);
   MUS.step++;MUS.next+=spb}setTimeout(musTick,60)}
-function musStart(){if(!MUS.on||MUS.playing)return;const a=ac();MUS.playing=true;MUS.next=a.currentTime+.1;musTick()}
-function musStop(){MUS.playing=false}
+// Envato fon müzikleri: sırayla, kısık sesle (sentez döngü sadece yedek)
+const PL={n:12,i:+(localStorage.getItem('sm_trk')||0)%12,el:null,g:null};
+function plPlay(){const a=ac();if(!PL.el){PL.el=new Audio();PL.el.preload='auto';PL.el.crossOrigin='anonymous';try{const src=a.createMediaElementSource(PL.el);PL.g=a.createGain();PL.g.gain.value=.22;src.connect(PL.g);PL.g.connect(a.destination)}catch(e){PL.el.volume=.22}PL.el.onended=()=>{PL.i=(PL.i+1)%PL.n;localStorage.setItem('sm_trk',PL.i);plLoad();PL.el.play().catch(()=>{})};PL.el.onerror=()=>{PL.i=(PL.i+1)%PL.n;plLoad()}}
+ if(!PL.el.src)plLoad();PL.el.play().catch(()=>{})}
+function plLoad(){PL.el.src='music/bg'+String(PL.i+1).padStart(2,'0')+'.m4a'}
+function musStart(){if(!MUS.on||MUS.playing)return;MUS.playing=true;plPlay()}
+function musStop(){MUS.playing=false;if(PL.el)PL.el.pause()}
 addEventListener('pointerdown',()=>{if(MUS.on)musStart()},{once:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();else if(MUS.on&&AC)musStart()});
 (function(){const b=document.createElement('button');b.id='musBtn';const set=()=>{b.textContent=MUS.on?'🔊':'🔇'};set();b.onclick=e=>{e.stopPropagation();MUS.on=!MUS.on;localStorage.setItem('sm_mute',MUS.on?'0':'1');AU.mv=MUS.on?.9:0;if(MUS.on)musStart();else musStop();set()};AU.mv=MUS.on?.9:0;document.body.appendChild(b)})();
